@@ -1,5 +1,7 @@
 # Oh Deer! | Wildlife Collision Avoidance Prototype
 
+**[View pitch deck (PDF, 17 slides)](Oh-Deer-Pitch.pdf)** · [Watch the demo](https://www.youtube.com/watch?v=wccJcDZanvM)
+
 **24-hour hackathon · 3-person team · Python · OpenCV · STM32**
 
 We built a miniature vehicle that uses a webcam to estimate whether a model reindeer will cross its path. The software tracks a printed ArUco marker on the reindeer, estimates its position and closing speed, and sends motor commands to an STM32 controller.
