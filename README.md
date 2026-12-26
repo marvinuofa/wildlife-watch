@@ -1,6 +1,6 @@
 
 
-https://github.com/user-attachments/assets/f9ba525f-f55d-4cad-ae36-fa44dfe99362
+
 
 ﻿# Oh Deer!
 
@@ -10,6 +10,7 @@ Wildlife can enter a vehicle's path with little warning. Oh Deer! explores how c
 
 This hackathon prototype uses a **marker-equipped simulated reindeer**, not a trained wildlife classifier. The repository retains its original name, `wildlife-watch`, and its Python package remains `wildlife_watch`.
 
+https://github.com/user-attachments/assets/f9ba525f-f55d-4cad-ae36-fa44dfe99362
 
 <img width="959" height="566" alt="image" src="https://github.com/user-attachments/assets/6dfc6009-fc29-4aea-9dc3-3d723f9f64cd" />
 
