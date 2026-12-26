@@ -1,59 +1,54 @@
+# Oh Deer! | Wildlife Collision Avoidance Prototype
 
+**24-hour hackathon · 3-person team · Python · OpenCV · STM32**
 
+We built a miniature vehicle that uses a webcam to estimate whether a model reindeer will cross its path. The software tracks a printed ArUco marker on the reindeer, estimates its position and closing speed, and sends motor commands to an STM32 controller.
 
-
-﻿# Oh Deer!
-
-**Predicting wildlife collisions before they happen.**
-
-Wildlife can enter a vehicle's path with little warning. Oh Deer! explores how camera-based relative motion estimates can identify a potential collision and request reduced motor output on a miniature vehicle before contact.
-
-This hackathon prototype uses a **marker-equipped simulated reindeer**, not a trained wildlife classifier. The repository retains its original name, `wildlife-watch`, and its Python package remains `wildlife_watch`.
+**What we demonstrated.** With the drive wheels raised, the live camera system powered the motors and cut motor output when it lost sight of the marker. The motors stayed disabled when the marker came back into view. Restarting required a deliberate command from the operator.
 
 https://github.com/user-attachments/assets/f9ba525f-f55d-4cad-ae36-fa44dfe99362
 
-<img width="959" height="566" alt="image" src="https://github.com/user-attachments/assets/6dfc6009-fc29-4aea-9dc3-3d723f9f64cd" />
-
-<img width="2160" height="2880" alt="image" src="https://github.com/user-attachments/assets/42a8c5b1-39fc-4c4c-845d-9425b44b9101" />
-
-<img width="2160" height="2880" alt="image" src="https://github.com/user-attachments/assets/00f96594-2d39-496b-9a29-b7c69512dd90" />
-
-
-
-## What we built
-
-- Live Logitech webcam detection of ArUco `DICT_4X4_50`, ID `0`.
-- Camera calibration and calibrated PnP pose estimation: forward distance, lateral offset and timestamp-based relative closing speed.
-- Marker-assisted deer localization: full marker rotation and translation project a configured 3D body box onto the image.
-- A straight-driving, constant-relative-velocity collision predictor reporting LOW, MEDIUM, HIGH or UNKNOWN risk and predicted time to conflict.
-- An OpenCV dashboard, mock controller, explicit arming, latched stops and independent host freshness monitoring.
-- A dedicated USB ASCII transport for the STM32 NUCLEO-G431KB motor controller.
-
-**What has actually worked:** physical Python-to-STM32 motor commands, and an integrated live webcam-to-motor demonstration with the driven wheels raised. The integrated demonstration actuated the motors, then latched STOP when marker detection was lost. Reacquisition does not automatically restart the motors. **Autonomous ground-driving collision avoidance has not been validated.**
-
 ## How it works
 
-```text
-Webcam -> OpenCV/ArUco -> Pose Estimation -> Collision Predictor
-       -> PWM Decision -> USB Serial -> STM32 NUCLEO-G431KB
-       -> TB6612FNG -> DC Motors
-```
+| Stage | Engineering approach |
+| --- | --- |
+| Detect | OpenCV locates the reindeer's ArUco marker in each webcam frame. |
+| Estimate position | A calibrated camera and OpenCV’s `solvePnP` recover the marker’s 3D position and orientation. Measured offsets place a 3D box around the reindeer. |
+| Predict a conflict | The predictor estimates relative velocity from timestamped positions and checks when the reindeer's body could overlap the vehicle's projected path. |
+| Control the motors | Python sends commands over USB serial to an STM32 NUCLEO-G431KB. The board controls the DC motors through a TB6612FNG driver. |
 
-PnP uses measured camera intrinsics, distortion and marker side length. Marker-to-body offsets locate the configured deer body relative to the camera. Successive valid observations estimate relative motion; the predictor checks whether the target will overlap a configured vehicle corridor within a short horizon. Missing observations remain UNKNOWN, never fabricated current positions.
+<img src="https://github.com/user-attachments/assets/6dfc6009-fc29-4aea-9dc3-3d723f9f64cd" alt="Oh Deer project demonstration" width="850" />
 
-The mock demo applies the existing braking policy. The separate wheels-raised output demonstration maps LOW to PWM 255, MEDIUM to 200, and HIGH/UNKNOWN/loss/stale input to latched STOP. These duties are **not measured vehicle speeds**. Normal physical-backend operation remains gated on measured geometry and stopping bounds.
+### What happens when tracking fails?
 
-## Technologies and hardware
+A missing observation leaves the system unable to estimate current risk. We designed the bench demo so **one missed frame disables motor output**. The controller stays disarmed until tracking is stable, risk is low and the operator rearms it.
 
-Python, OpenCV (`cv2.aruco`, calibration, `solvePnP`, projection), NumPy, pyserial, Windows DirectShow, a Logitech USB webcam, printed ArUco marker, 3D-printed reindeer/vehicle components, STM32 NUCLEO-G431KB, TB6612FNG and DC motors.
+| Bench demo input | Requested motor output |
+| --- | --- |
+| Low risk, armed | PWM 255 |
+| Medium risk, armed | PWM 200 |
+| High or unknown risk, lost marker or stale input | Latched STOP |
 
-The tested serial connection is ST-LINK virtual COM at **115200 baud**, currently COM8 on the demo laptop. Firmware accepts newline-delimited PWM integers or `STOP`, with `PWM = n` / `STOPPED` acknowledgments. STOP disables outputs and **coasts**, rather than guaranteeing active braking. Firmware timeout is **2000 ms**.
+The recorded stop was triggered by tracking loss. STOP cuts power and lets the wheels coast. The PWM values represent requested motor duty, not measured speed. Ground-driving collision avoidance and stopping distance remain unverified.
 
-The Arduino V1/SIM code in [firmware](firmware/README.md) is an earlier, separate dry-run implementation. It is incompatible with the working STM32 ASCII protocol; do not use its V1 transport for this demo. ToF integration is future work, not part of the demonstrated prediction pipeline.
+## Prototype photos
 
-The working STM32 firmware was developed separately; this checkout contains its Python transport, not a reproducible STM32 firmware build. The physical demo requires the board already running the confirmed ASCII-command firmware.
+<img src="https://github.com/user-attachments/assets/42a8c5b1-39fc-4c4c-845d-9425b44b9101" alt="Hackathon prototype, first view" width="40%" /> <img src="https://github.com/user-attachments/assets/00f96594-2d39-496b-9a29-b7c69512dd90" alt="Hackathon prototype, second view" width="40%" />
 
-## Windows setup
+## Validation and next steps
+
+- **Bench testing** confirmed communication between Python and the STM32, motor actuation and the tracking-loss stop latch with the drive wheels raised.
+- **Automated tests** use synthetic camera observations and simulated serial responses to exercise pose estimation, collision scenarios, stop logic and communication faults.
+- **Next steps** include measuring end-to-end latency and coasting distance, improving tracking under motion blur and occlusion, and adding an independent time-of-flight sensor before controlled low-speed trials.
+
+The predictor assumes straight travel and constant relative velocity. The prototype needs a marked target. Recognition of unmarked wildlife remains future work.
+
+## Run the demo
+
+Start with the live camera and mock motors. The hardware demonstration requires a separately programmed board and a secured vehicle. Expand the sections below for setup and commands.
+
+<details>
+<summary><strong>1. Windows setup and camera calibration</strong></summary>
 
 Use Python 3.11 or newer. From the repository root in PowerShell:
 
@@ -66,7 +61,10 @@ No virtual-environment activation is required. OpenCV supplies the NumPy depende
 
 For calibrated live demos, first follow [camera calibration](docs/MARKER_POSE.md) and [marker-to-deer geometry](docs/DEER_LOCALIZATION.md). The commands below use the existing demo laptop's `runs/logitech-calibration.json` and `runs/deer-geometry.json`. **These local files are intentionally not committed. A fresh clone must create its own calibration and measured target geometry before running these commands.** Do not substitute invented intrinsics or example dimensions. Camera index `1` and marker side `7.00` cm must match your actual setup. Calibration must match the 640 x 480 capture mode and camera optics.
 
-## Live camera with mock motors
+</details>
+
+<details>
+<summary><strong>2. Live webcam with simulated motor output</strong></summary>
 
 This command uses the real webcam and pose pipeline, with no physical motor connection:
 
@@ -76,7 +74,22 @@ This command uses the real webcam and pose pipeline, with no physical motor conn
 
 The collision geometry and stopping assumptions in this demonstration config are **synthetic**, visibly labeled on screen. A visually aligned deer box does not establish measured vehicle geometry or stopping performance.
 
-## Separate STM32 wheels-raised demonstration
+</details>
+
+**Hardware warning.** Real motors can turn. Keep all driven wheels raised and the motor-power disconnect within reach.
+
+<details>
+<summary><strong>3. STM32 hardware and wheels-raised bench demo</strong></summary>
+
+Python, OpenCV (`cv2.aruco`, calibration, `solvePnP`, projection), NumPy, pyserial, Windows DirectShow, a Logitech USB webcam, printed ArUco marker, 3D-printed reindeer/vehicle components, STM32 NUCLEO-G431KB, TB6612FNG and DC motors.
+
+The tested serial connection is ST-LINK virtual COM at **115200 baud**, currently COM8 on the demo laptop. Firmware accepts newline-delimited PWM integers or `STOP`, with `PWM = n` / `STOPPED` acknowledgments. STOP disables outputs and **coasts**, rather than guaranteeing active braking. Firmware timeout is **2000 ms**.
+
+The Arduino V1/SIM code in [firmware](firmware/README.md) is an earlier, separate dry-run implementation. It is incompatible with the working STM32 ASCII protocol; do not use its V1 transport for this demo. ToF integration is future work, not part of the demonstrated prediction pipeline.
+
+The working STM32 firmware was developed separately; this checkout contains its Python transport, not a reproducible STM32 firmware build. The physical demo requires the board already running the confirmed ASCII-command firmware.
+
+
 
 **Real motors can turn.** Secure the vehicle with all driven wheels raised, keep hands/cables clear and the motor-power disconnect reachable. Close other COM8 applications. This explicit opt-in is for an output demonstration, not ground driving:
 
@@ -92,7 +105,10 @@ The collision geometry and stopping assumptions in this demonstration config are
 
 See [wheels-raised instructions](docs/STM32_WHEELS_RAISED_DEMO.md) and [measured physical-backend requirements](docs/STM32_BENCH.md). The separate demonstration ignores example stopping parameters and computes no stopping margin; it does not weaken the normal physical backend's measurement gates.
 
-## Automated verification
+</details>
+
+<details>
+<summary><strong>4. Run automated tests</strong></summary>
 
 From the repository root:
 
@@ -102,21 +118,11 @@ From the repository root:
 
 Tests use synthetic images/observations and fake serial: pose/projection, relative motion, collision cases, tracking loss, latches, serial ACKs/faults and diagnostic events. They do not connect COM8, actuate motors or validate physical braking. Earlier Arduino C++ logic tests are documented in [firmware/README.md](firmware/README.md).
 
-## Current limitations
-
-- Marker-assisted localization is not recognition of unmarked wildlife.
-- Motion blur, occlusion and marker orientation can interrupt detection. Recorded physical-demo stops were triggered by marker loss; the stop latch behaved as designed.
-- Demo collision geometry/stopping assumptions are synthetic. Calibration and target measurements are setup-specific; visual alignment alone proves no accuracy.
-- Camera rotation, buffering and derivative-filter lag affect relative motion. Constant-velocity, straight-driving prediction is an approximation.
-- STOP coasts. Stopping distance, response bounds and autonomous ground-driving collision avoidance have not been validated. The firmware's 2-second watchdog is not evidence of timely collision prevention.
-- The dashboard shows requested/acknowledged duty, not measured wheel speed.
-- Historical design documents retain the WildCross/Wildlife Watch names and earlier plans; this README describes the current hackathon demonstration.
-
-## Future improvements
-
-Measure vehicle/target geometry, coast stopping distance and end-to-end latency; improve camera mounting, lighting and exposure reliability; integrate independent ToF measurements; then validate controlled low-speed tests with appropriate physical interlocks. Unmarked wildlife recognition is a later research step.
+</details>
 
 ## Repository guide
+
+The repository retains the name `wildlife-watch` and the Python package is `wildlife_watch`. Older design notes also use WildCross and Wildlife Watch.
 
 - [Vision and pose](docs/MARKER_POSE.md), [ArUco diagnostics](docs/ARUCO_WEBCAM.md)
 - [Deer localization](docs/DEER_LOCALIZATION.md), [collision demo](docs/COLLISION_DEMO.md)
