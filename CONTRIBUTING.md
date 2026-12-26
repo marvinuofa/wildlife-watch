@@ -12,7 +12,7 @@ Clone `https://github.com/JerisonTIan1/wildlife-watch.git` after accepting your 
 
 - **JerisonTIan1:** wiring, power integration, H-bridge outputs, microcontroller state machine, USB receiver, command watchdog, motor tests.
 - **Mechanical teammate (to be agreed):** chassis CAD/prints, mounts, assembly, alignment, and measured dimensions.
-- **Perception teammate(s) (to be agreed):** camera capture, detection, position/range, uncertainty, path relevance, risk classification, USB sender.
+- **marvinuofa :** camera capture, detection, position/range, uncertainty, path relevance, risk classification, USB sender.
 - **Whole team:** shared interface, stop/re-arm behavior, integration and demo evidence.
 
 Agree on [CONTROL_INTERFACE.md](docs/CONTROL_INTERFACE.md) before coding both endpoints. The laptop owns perception and risk; the controller owns motor outputs and local fault handling. Keep board/driver pin mapping separate from control logic.
