@@ -1,6 +1,6 @@
 # Oh Deer! | Wildlife Collision Avoidance Prototype
 
-**[View pitch deck (PDF, 17 slides)](Oh-Deer-Pitch.pdf)** · [Watch the demo](https://www.youtube.com/watch?v=wccJcDZanvM)
+**[View pitch deck (PDF, 17 slides)](Oh-Deer-Pitch.pdf)** 
 
 **24-hour hackathon · 3-person team · Python · OpenCV · STM32**
 
