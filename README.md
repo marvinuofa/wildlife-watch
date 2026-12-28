@@ -4,11 +4,11 @@
 
 **24-hour hackathon · 3-person team · Python · OpenCV · STM32**
 
+https://github.com/user-attachments/assets/f9ba525f-f55d-4cad-ae36-fa44dfe99362
+
 We built a miniature vehicle that uses a webcam to estimate whether a model reindeer will cross its path. The software tracks a printed ArUco marker on the reindeer, estimates its position and closing speed, and sends motor commands to an STM32 controller.
 
 **What we demonstrated.** With the drive wheels raised, the live camera system powered the motors and cut motor output when it lost sight of the marker. The motors stayed disabled when the marker came back into view. Restarting required a deliberate command from the operator.
-
-https://github.com/user-attachments/assets/f9ba525f-f55d-4cad-ae36-fa44dfe99362
 
 ## How it works
 
