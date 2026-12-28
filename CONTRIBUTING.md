@@ -1,4 +1,4 @@
-<img width="582" height="777" alt="Screenshot 2026-12-28 at 1 56 36 PM" src="https://github.com/user-attachments/assets/880234c0-8328-40ed-a911-ca93836c3fae" />
+<img width="500" height="777" alt="Screenshot 2026-12-28 at 1 56 36 PM" src="https://github.com/user-attachments/assets/880234c0-8328-40ed-a911-ca93836c3fae" />
 
 ## Responsibilities
 
